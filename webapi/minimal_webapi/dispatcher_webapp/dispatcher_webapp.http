@@ -1,0 +1,51 @@
+@dispatcher_webapp_HostAddress = http://localhost:5116
+
+# Data Service 기본 테스트
+POST {{dispatcher_webapp_HostAddress}}/api/dataservice/executedataset
+Accept: application/json
+Content-Type: application/json
+FoxRest-Authenticate: ENCYPTED__bxjH47CkzINLGNig1o1kmg==
+{
+  "queryId": "products.get_all"
+}
+###
+
+# DispatchDataRequest 테스트
+POST {{dispatcher_webapp_HostAddress}}/api/dataservice/restricted
+Content-Type: application/json
+{
+  "queryId": "products.get",
+  "parameters": {
+    "product_id": "PROD002"
+  }
+}
+###
+
+# DispatchDataMethod 테스트
+POST {{dispatcher_webapp_HostAddress}}/api/dataservice/resultset
+Content-Type: application/json
+FoxRest-Authenticate: ENCYPTED__bxjH47CkzINLGNig1o1kmg==
+{
+  "queryId": "products.get_all"
+}
+###
+
+# 커스텀 URL 테스트
+GET {{dispatcher_webapp_HostAddress}}/api/product/PROD001
+
+###
+
+# Login API 테스트
+POST {{dispatcher_webapp_HostAddress}}/api/login
+Content-Type: application/json
+{
+  "userId": "user1",
+  "password": "pwd1"
+}
+###
+
+# WhoAmI API 테스트
+GET {{dispatcher_webapp_HostAddress}}/api/whoami
+#FoxRest-Authenticate: ENCYPTED__bxjH47CkzINLGNig1o1kmg==
+
+###
