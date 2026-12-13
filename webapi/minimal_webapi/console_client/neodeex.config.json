@@ -1,0 +1,16 @@
+{
+  "$schema": "https://doc.neodeex.net/neodeex.config.schema.json",
+  "webapiClient": {
+    "urls": {
+      "local_dev": "https://localhost:7153"
+    }
+  },
+  "logging": {
+    "loggers": {
+      "NeoDEEX.ServiceModel.Client": {
+        "filter": "Verbose",
+        "providerType": "NeoDEEX.Diagnostics.Loggers.FoxConsoleLoggerProvider"
+      }
+    }
+  }
+}

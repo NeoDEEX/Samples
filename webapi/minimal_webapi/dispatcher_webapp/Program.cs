@@ -2,10 +2,8 @@ using NeoDEEX.Data;
 using NeoDEEX.Security;
 using NeoDEEX.ServiceModel.Biz;
 using NeoDEEX.ServiceModel.Data;
+using NeoDEEX.ServiceModel.Services.Biz;
 using NeoDEEX.ServiceModel.WebApi;
-using NeoDEEX.Text.Json;
-using System.Data;
-using System.Text.Json;
 
 namespace dispatcher_webapp;
 
@@ -43,7 +41,8 @@ public class Program
         FoxBizServiceDispatchOptions bizServiceOptions = new()
         { 
             UseAuthorization = false,
-            UseTypeInfo = false
+            UseTypeInfo = false,
+            DetailedErrorInfo = true,
         };
         // Biz Service Help Page API 엔드포인트
         // Help Page 는 인증을 요구하지 않는다.
@@ -56,6 +55,7 @@ public class Program
         {
             return await request.DispatchBizServiceAsync(action, bizServiceOptions);
         });
+        // 웹 클라이언트 친화적인 로그인 API 엔드포인트
         app.MapPost("api/login", (HttpRequest request, UserCredential credential) =>
         {
             FoxBizRequest bizRequest = new("BizLogic", "Login");
@@ -63,7 +63,33 @@ public class Program
             bizRequest["password"] = credential.Password;
             FoxBizResponse bizResponse = request.DispatchBizRequest((svc) => svc.Execute(bizRequest), bizServiceOptions);
             string? token = bizResponse.Result as string;
-            return  new { AuthToken = token };
+            return  new { AccessToken = token };
+        });
+        // 닷넷 클라이언트 친화적인 로그인 API 엔드 포인트
+        app.MapPost("api/bizservice/login", async (HttpRequest httpRequest) =>
+        {
+            try
+            {
+                FoxBizRequest? bizRequest = await httpRequest.GetBizRequestAsync(bizServiceOptions);
+                if (bizRequest == null || bizRequest.ClassId != "BizLogic" || bizRequest.MethodId != "Login")
+                {
+                    if (bizServiceOptions.DetailedErrorInfo)
+                    {
+                        string msg = "Invalid Login Request. ClassId and MethodId must be 'BizLogic' and 'Login'.";
+                        throw new FoxWebApiException(msg, 400);
+                    }
+                    else
+                    {
+                        return Results.BadRequest();
+                    }
+                }
+                FoxBizResponse bizResponse = httpRequest.DispatchBizRequest((svc) => svc.Execute(bizRequest), bizServiceOptions);
+                return httpRequest.GetBizResult(bizResponse, bizServiceOptions);
+            }
+            catch (Exception ex)
+            {
+                return ex.CreateErrorResult(bizServiceOptions.DetailedErrorInfo, bizServiceOptions.ReturnServerInfo);
+            }
         });
 
         // 익명 호출을 허용하는 Data Service API 엔드포인트

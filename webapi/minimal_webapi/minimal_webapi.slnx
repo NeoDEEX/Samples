@@ -1,3 +1,7 @@
 <Solution>
+  <Folder Name="/doc/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="console_client/console_client.csproj" Id="b1aa58ef-09ff-4062-991f-1a455580ca07" />
   <Project Path="dispatcher_webapp/dispatcher_webapp.csproj" />
 </Solution>
